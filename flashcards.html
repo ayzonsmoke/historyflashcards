@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards – The State of the Economy (1906–1914)</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #f4f1ea;
+    color: #2b2b2b;
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+  header {
+    max-width: 820px; margin: 0 auto 24px; text-align: center;
+  }
+  header h1 {
+    font-size: 1.5rem; letter-spacing: 0.02em; margin-bottom: 4px;
+  }
+  header p { font-size: 0.95rem; color: #6b6455; }
+  header .meta { font-size: 0.82rem; color: #8a8372; margin-top: 6px; }
+
+  .controls {
+    max-width: 820px; margin: 0 auto 18px;
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    align-items: center;
+  }
+  .controls label {
+    font-size: 0.85rem; color: #5a5344;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .controls select {
+    padding: 6px 10px; border-radius: 4px; border: 1px solid #c9c1ae;
+    background: #fff; font-family: inherit; font-size: 0.9rem;
+  }
+  .controls button {
+    padding: 6px 14px; border-radius: 4px; border: 1px solid #c9c1ae;
+    background: #fff; font-family: inherit; font-size: 0.88rem; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .controls button:hover { background: #efe9da; }
+  .progress {
+    font-size: 0.85rem; color: #6b6455; margin: 0 auto; max-width: 820px;
+    text-align: center; margin-bottom: 20px;
+  }
+  .progress span { font-weight: bold; }
+
+  .card-grid {
+    max-width: 820px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .flashcard {
+    position: relative;
+    perspective: 1200px;
+    min-height: 220px;
+    cursor: pointer;
+  }
+  .flashcard .inner {
+    position: relative; width: 100%; min-height: 220px;
+    transition: transform 0.4s;
+    transform-style: preserve-3d;
+  }
+  .flashcard.flipped .inner { transform: rotateY(180deg); }
+
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border-radius: 8px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    display: flex; flex-direction: column;
+  }
+  .front {
+    background: #fff;
+    border-left: 5px solid #b8860b;
+    transform: rotateY(0);
+  }
+  .back {
+    background: #faf6ee;
+    border-left: 5px solid #7a8a3c;
+    transform: rotateY(180deg);
+    overflow-y: auto; max-height: 320px;
+  }
+  .category-tag {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em;
+    padding: 3px 8px; border-radius: 3px; align-self: flex-start;
+    margin-bottom: 10px; font-weight: 600;
+  }
+  .tag-crit { background: #f7e4b4; color: #6b4e00; }
+  .tag-pos  { background: #dde8cf; color: #2d4a1a; }
+  .tag-new  { background: #cfd8e8; color: #1e3a5f; }
+  .tag-ag   { background: #e6d9c5; color: #5a3e14; }
+  .tag-trade{ background: #d4c8e8; color: #3a2860; }
+  .tag-misc { background: #f0d0d0; color: #5c1a1a; }
+
+  .face .q {
+    font-size: 1rem; line-height: 1.55; flex-grow: 1;
+    font-weight: 600;
+  }
+  .face .a {
+    font-size: 0.92rem; line-height: 1.55;
+  }
+  .face .a ul { padding-left: 18px; margin: 6px 0; }
+  .face .a li { margin-bottom: 4px; }
+  .face .a strong { font-weight: 700; }
+  .face .hint {
+    font-size: 0.72rem; color: #9a9280; margin-top: 12px; text-align: right;
+  }
+
+  .mark-btns {
+    position: absolute; bottom: 10px; right: 14px; display: flex; gap: 8px;
+    z-index: 2;
+  }
+  .mark-btns button {
+    font-size: 0.72rem; padding: 4px 9px; border-radius: 3px;
+    border: 1px solid #c9c1ae; background: #fff; cursor: pointer;
+    font-family: inherit; line-height: 1.2;
+  }
+  .mark-btns .known:hover { background: #d8e8c8; border-color: #7a8a3c; }
+  .mark-btns .review:hover { background: #f0d8d8; border-color: #a05050; }
+
+  .flashcard.known .front { opacity: 0.55; border-left-color: #7a8a3c; }
+  .flashcard.review .front { opacity: 0.75; border-left-color: #a05050; }
+
+  .filter-btns { display: flex; gap: 6px; }
+  .filter-btns button {
+    font-size: 0.78rem; padding: 5px 10px; border-radius: 20px;
+    border: 1px solid #c9c1ae; background: #fff; cursor: pointer;
+    font-family: inherit;
+  }
+  .filter-btns button.active {
+    background: #2b2b2b; color: #f4f1ea; border-color: #2b2b2b;
+  }
+  .hidden { display: none !important; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #2b2b2b; color: #f4f1ea; padding: 10px 22px;
+    border-radius: 6px; font-size: 0.88rem; opacity: 0;
+    transition: opacity 0.25s; pointer-events: none; z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>The State of the Economy, 1906–1914</h1>
+  <p>AQA A-Level History · Section 1: The Liberal Crisis · Chapter 2</p>
+  <div class="meta">Click a card to flip · Mark each card as <strong>Known</strong> or <strong>Needs review</strong> · Progress saves to your browser</div>
+</header>
+
+<div class="controls">
+  <label>
+    Category:
+    <select id="catFilter">
+      <option value="all">All</option>
+      <option value="crit">Criticism of the economy</option>
+      <option value="pos">Positive aspects</option>
+      <option value="new">New industries &amp; new technologies</option>
+      <option value="ag">Agriculture</option>
+      <option value="trade">Trade &amp; invisible earnings</option>
+      <option value="misc">Definitions &amp; sources</option>
+    </select>
+  </label>
+  <div class="filter-btns">
+    <button class="active" data-f="all">All</button>
+    <button data-f="unknown">Unmarked</button>
+    <button data-f="known">Known</button>
+    <button data-f="review">Needs review</button>
+  </div>
+  <button id="expandAll">Flip all open</button>
+  <button id="resetMarks">Reset marks</button>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="card-grid" id="grid"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CARDS = [
+  // ——— CRITICISMS ———
+  { cat: "crit", tag: "Criticism",
+    q: "According to cross-reference p.16, what is the source of the criticism of the British economy in these years?",
+    a: `<ul>
+      <li><strong>Competition from the USA and Germany</strong> in industry, trade and agriculture</li>
+      <li><strong>Low wages</strong> — seen as a reason for low efficiency in new industries</li>
+      <li><strong>Agricultural and land tenure problems</strong> — rent, not labour, was the main cost to farmers, so agricultural wages were kept low; landowners kept prices high by restricting the sale of agricultural produce</li>
+      <li><strong>Free trade</strong> was a major factor — critics saw it as leaving Britain open to cheap foreign imports, including cheap wheat from abroad that depressed domestic farm prices</li>
+      <li><strong>Lack of new technology</strong> — particularly in heavy industries, which were often more efficient and better organised in the USA and Germany; Britain's coal mines were far deeper than American ones, making mechanisation harder to implement</li>
+    </ul>` },
+  { cat: "crit", tag: "Criticism",
+    q: "What criticisms of the British economy can be identified in Source 1 (p.16)? What evidence from the source could be used to challenge these criticisms?",
+    a: `<ul>
+      <li><strong>Criticisms identified:</strong>
+        <ul>
+          <li><em>'stagnant'</em> — slow growth in old industries, e.g. coal mining</li>
+          <li>Declining British share of world exports and world trade (Fig 3 &amp; 4)</li>
+          <li>High costs and uncompetitive industry, particularly the motor industry (Source 2)</li>
+          <li>Competition from USA and Germany</li>
+          <li>Decline of skilled manual trades and crafts</li>
+          <li>Low wages</li>
+          <li>Excessive reliance on imports of food and raw materials (Fig 4: imports from USA in 1914)</li>
+        </ul>
+      <li><strong>Evidence to challenge:</strong>
+        <ul>
+          <li>The source refers to <em>growth</em>, not stagnation — coal output rose to 287 million tons by 1913</li>
+          <li>British industry retained a dominant share of world trade</li>
+          <li>Britain's share of world exports fell only to 36% in 1913, still the largest in the world</li>
+        </ul>
+      </li>
+    </ul>` },
+  { cat: "crit", tag: "Criticism",
+    q: "What do the graphs in Fig 3 (p.19) suggest, and how could they be used to argue that the British economy was still healthy by 1910?",
+    a: `<ul>
+      <li>The <strong>percentage share of UK exports</strong> declined (Fig 3 left) — suggesting a <em>relative</em> decline as world trade grew faster overall</li>
+      <li>The <strong>total volume of UK trade</strong> (Fig 3 right) was actually <em>growing</em> — so in absolute terms Britain was still trading more in 1910 than before</li>
+      <li>Proponents could argue that <strong>growth in total trade volume</strong> shows the economy was still expanding, not shrinking</li>
+      <li>The fall in percentage share simply reflects the same expansion being shared across more countries, not a collapse of British industry</li>
+    </ul>` },
+  { cat: "crit", tag: "Criticism",
+    q: "What are the specific concerns that Sir Leo Morley gives in Source 2 (p.19) regarding Britain's trading relationship with Germany?",
+    a: `<ul>
+      <li>Britain depends on <strong>German trade</strong> — German markets absorb a large share of British exports</li>
+      <li>German <strong>manufacturing productivity</strong> is growing very rapidly, threatening British industry's competitiveness</li>
+      <li>Brazil imports almost <strong>one-third</strong> of its manufactured goods from Germany</li>
+      <li>Britain's German <strong>imports</strong> are largely raw materials (cotton, woollen yarn, chemicals, machinery), meaning Britain relies on German manufacturing for processed goods</li>
+      <li>British employers have been <strong>too conservative</strong> and have rejected new processes and inventions, preferring cheap labour over the most efficient organisation</li>
+    </ul>` },
+  { cat: "crit", tag: "Criticism",
+    q: "How valuable is Sir Leo Morley's account to a historian studying the problems of British industrializing in this period?",
+    a: `<ul>
+      <li>Morley was a <strong>prominent British politician and industrialist</strong> — a leading figure in the 1886 Chamber of Commerce and an advocate of free trade</li>
+      <li><strong>Value:</strong> He had direct contact with business leaders and understood the industrial landscape; he raised the problem of German manufacturing competition early</li>
+      <li><strong>Limitations:</strong> He was writing in the 1880s, before the worst of the competition from Germany and the USA; his focus was on raw material dependence rather than the full picture by 1913–14</li>
+      <li>He was a <strong>free trade advocate</strong> — his concern was about maintaining free trade's benefits, not about adopting protectionism</li>
+      <li>Useful as evidence of <strong>contemporary concern</strong> about German manufacturing but should not be taken as a complete picture of 1913–14 industrial problems</li>
+    </ul>` },
+  { cat: "crit", tag: "Criticism",
+    q: "What was the 'low-wage economy' in which Britain specialised, and what were its consequences?",
+    a: `<ul>
+      <li>Britain developed a <strong>high-wage economy</strong> in the 19th century, using skilled workers in mass production — this was initially an advantage</li>
+      <li>By the 1900s, however, <strong>free trade</strong> meant that cheap manufactured goods from abroad competed with British domestic producers</li>
+      <li>Brazilian (and other) workers were <strong>paid enough to buy manufactured goods</strong>, creating demand that Britain had to meet via imports rather than domestic production</li>
+      <li>The <strong>domestic market remained relatively small</strong> compared to the USA and Germany, limiting the scale advantage that mass production required</li>
+      <li>This kept British industry from achieving the full economies of scale that its American and German rivals were exploiting</li>
+    </ul>` },
+  { cat: "crit", tag: "Criticism",
+    q: "What was the 'low-price economy' described on p.19, and how did it affect British industry?",
+    a: `<ul>
+      <li>Free trade meant that <strong>cheap imports</strong> from abroad (particularly German and American manufactured goods) kept domestic prices low</li>
+      <li>British manufacturers found it <strong>harder to earn profits</strong> at low prices while still paying wages and covering costs</li>
+      <li>The <strong>domestic market was relatively small</strong> because much manufactured goods were imported rather than produced domestically</li>
+      <li>This limited the <strong>scale of production</strong> that British firms could achieve, putting them at a disadvantage against US and German mass production</li>
+    </ul>` },
+
+  // ——— POSITIVE ASPECTS ———
+  { cat: "pos", tag: "Positive aspects",
+    q: "List the main positive aspects of the British economy in the years 1906–1914 (p.21).",
+    a: `<ul>
+      <li><strong>Wages and cost of living:</strong> Real wages were rising — by 1913 they were 16% higher than in 1900; workers' standards of living were improving</li>
+      <li><strong>Trade and invisible earnings:</strong> Invisible earnings (services, insurance, shipping, loans) remained vital — in 1913 around 32 pence of every £1 of national wealth came from invisible earnings</li>
+      <li><strong>London as financial centre:</strong> The City of London remained the world's leading financial centre; the Bank of England and major insurance firms gave Britain a strong position in global finance</li>
+      <li><strong>Agriculture:</strong> Despite competition, agriculture remained important and the census of 1911 showed growth in the number of farm labourers</li>
+      <li><strong>Coal industry:</strong> Remained the backbone of the economy — by 1913 output had reached 287 million tons</li>
+      <li><strong>Mechanical engineering:</strong> Still a major export — the sector employed over a million workers and generated significant export earnings</li>
+    </ul>` },
+  { cat: "pos", tag: "Positive aspects",
+    q: "What does Table 1 (p.17) show about the labour force in 1907, and what can be deduced about 'staple' and 'new' industries?",
+    a: `<ul>
+      <li><strong>Staple industries (textiles, clothing, footwear, metal manufacture, mechanical engineering)</strong> together employed a far larger share of the labour force than the new industries</li>
+      <li><strong>New industries (chemicals, electrical, motor vehicles)</strong> were still a small proportion of total employment</li>
+      <li>Even so, <strong>growth in new industries was rapid</strong> — the 1906–08 growth rate in these sectors was 0.8% per year compared to the overall economy's 0.5% per year</li>
+      <li>Textiles alone employed <strong>25.0%</strong> of the labour force in 1907, making it the single largest sector</li>
+      <li>Mechanical engineering (18.4%) was the second largest, reflecting Britain's traditional strength in heavy industry</li>
+    </ul>` },
+  { cat: "pos", tag: "Positive aspects",
+    q: "What were the 'staple' and 'new' industries according to the textbook, and what was the growth rate difference between them?",
+    a: `<ul>
+      <li><strong>Staple industries:</strong> Textiles, clothing &amp; footwear, metal manufacture, mechanical engineering, shipbuilding, food/drink/tobacco, chemicals, electrical engineering — these were the established core of the British economy</li>
+      <li><strong>New industries:</strong> Automotive, electrical engineering, and chemicals — these were based on new technologies and were growing faster</li>
+      <li><strong>Growth rate:</strong> New industries had a growth rate of <strong>0.8% per year</strong> compared to an overall growth rate of <strong>0.5% per year</strong> (1906–08)</li>
+      <li>The motor industry was the most prominent new technology-based industry, but by 1914 there were few signs it was about to displace the staples</li>
+    </ul>` },
+
+  // ——— NEW INDUSTRIES ———
+  { cat: "new", tag: "New industries",
+    q: "What were the three most prominent technologically-based new industries in the years before 1914, and how were they significant?",
+    a: `<ul>
+      <li><strong>Electricity:</strong> By the 1900s the electricity industry was generating power for both domestic and industrial use; major companies like the General Electric Company had established operations in Britain</li>
+      <li><strong>Motor vehicles:</strong> The motor car was the most visible new technology; Henry Ford had built a new factory in Manchester by 1913; by 1913 the UK car industry produced 7,310 cars at Coventry (under Rover, 1898, at 2,500 capacity), followed by Wolseley (1901, 3,000) and Humber (1904, 1,800)</li>
+      <li><strong>Chemicals (dyeing and synthetic chemicals):</strong> Germany had a strong lead in this sector; by 1913 the German chemical industry was twice the size of the British one</li>
+      <li>These industries were significant because they were <strong>based on recent technological innovation</strong> rather than the older steam and textile technologies, and their growth rates were well above the national average</li>
+    </ul>` },
+  { cat: "new", tag: "New industries",
+    q: "What do the notes on Source 2 (p.17, 'Evaluating the motor industry') say about the motor car's impact on the British economy by 1913?",
+    a: `<ul>
+      <li>By 1913 the <strong>UK car industry had produced 7,310 cars</strong> at Coventry</li>
+      <li>Motoring was a <strong>huge industry</strong> — the annual car expenditure was £4,425,000</li>
+      <li>Motoring required <strong>large-scale investment</strong>: new roads, fuel storage, and lubricating oil; bulk sales of tyres were also significant</li>
+      <li>The industry's closure at £88,500 per year meant that half the money was spent on repairing roads and bridges in the country</li>
+      <li>Motoring was <strong>beneficial to a wide range of other industries</strong> — insurance, fuel storage, and rubber ( tyres) — and by 1913 it supported approximately <strong>1,000,000 people</strong></li>
+      <li><strong>Key point:</strong> What was at issue was not that the motor industry was small, but that it was <strong>still small relative to the size of the overall economy</strong> in 1913–14</li>
+    </ul>` },
+  { cat: "new", tag: "New industries",
+    q: "What was the 'Valeure-faire' effect described on p.19, and why did Britain lack progress in 'new' industries?",
+    a: `<ul>
+      <li><strong>Value-faire effect:</strong> The idea that industrial revolution had relied on <em>trial and error</em> and the accumulation of individual knowledge; by the 1900s, <strong>science had become the driving force</strong> of industrial progress, as seen in Germany and the USA</li>
+      <li>Germany and the USA had <strong>massive state-funded investment</strong> in research and development — e.g. German universities and the German armament industry funded scientific research directly</li>
+      <li>Britain had <strong>no equivalent state-funded research programme</strong>; its industrial progress was still largely dependent on individual inventors and private enterprise</li>
+      <li>By 1913, the <strong>German chemical industry was twice the size</strong> of the British one, even though Britain's total industrial output was still greater</li>
+      <li>In 1913, <strong>95% of the artificial dyes</strong> used in Britain were imported, and the British army used German uniforms — a symbol of how far behind Britain had fallen in key new industries</li>
+      <li>The <strong>electrical industry</strong> was similar: many of the companies producing electrical equipment in Britain were subsidiaries of <strong>German or American parent firms</strong></li>
+    </ul>` },
+  { cat: "new", tag: "New industries",
+    q: "What does the 'Closer look' on p.17 say about coal mining as a source of employment and the 'stagnant' criticism?",
+    a: `<ul>
+      <li>Coal mining was another major source of employment, employing over <strong>one million men and boys by 1913</strong> (31% of the male workforce)</li>
+      <li><strong>Coal mines in Britain were much deeper</strong> than those in the USA or in Germany, which made it harder to implement the new mechanisation techniques that were driving productivity gains in those countries</li>
+      <li>In 1913, <strong>only 8%</strong> of coal was extracted by machine, compared to <strong>25%</strong> in the USA in 1900</li>
+      <li>British coal mines were <strong>larger in terms of scale</strong> (over one million workers) but <strong>less mechanised</strong> than their American and German rivals</li>
+      <li>This meant that although Britain remained the world's largest coal producer, the <strong>productivity per worker was declining</strong> relative to competitors</li>
+    </ul>` },
+
+  // ——— AGRICULTURE ———
+  { cat: "ag", tag: "Agriculture",
+    q: "What was the state of British agriculture by the years 1906–1914?",
+    a: `<ul>
+      <li>In 1850, about <strong>two million people</strong> were working in agriculture; by 1901 this had fallen to <strong>under 1,600,000</strong></li>
+      <li>Partly because of <strong>mechanisation</strong> and partly because the British were eating more <strong>imported food and overseas produce</strong>, agriculture accounted for about <strong>10% of national income</strong> between 1906 and 1914</li>
+      <li>Most British land was held in <strong>large estates</strong>; most owners were let out to tenant farmers who paid rent, and gained a profit by selling their produce</li>
+      <li>Tenant owners were often in <strong>direct conflict of interest</strong> with farmers: agricultural prices were lower in the 1870s, so landlords were trying to keep rents high, reducing farmers' profit margins</li>
+      <li><strong>Some landowners and farmers</strong> had invested more capital in their land from the mid-19th century to gain higher profits; some successful businessmen (factory owners and landlords) had more money to invest than traditional farmers and landowners</li>
+      <li>A long period of <strong>agricultural depression</strong> at the end of the 19th century had forced many farmers to change from grain crops to dairy farming or livestock, which were seen as more profitable and less vulnerable to overseas competition</li>
+    </ul>` },
+  { cat: "ag", tag: "Agriculture",
+    q: "What were the problems facing British farmers in the late nineteenth century, and how did free trade affect them?",
+    a: `<ul>
+      <li><strong>Foreign competition:</strong> American and Russian grain flooded the market; <strong>sea-freight costs fell</strong> dramatically in the 1880s–1890s, making imported grain cheaper than British-grown wheat</li>
+      <li><strong>Railways in North America</strong> meant grain could be transported cheaply from the Great Plains to ports, then shipped to Britain</li>
+      <li><strong>Only about a quarter</strong> of the wheat eaten in Britain came from British farms just before the First World War; the rest was imported (often from Argentina, Australia, New Zealand, and South America via refrigerated ships)</li>
+      <li><strong>Free trade</strong> (which the Liberal government defended) kept import duties low, so cheap foreign food remained competitive</li>
+      <li>Farmers' <strong>rent was the main cost</strong>, not labour — so agricultural wages were kept low, and this in turn kept the cost of food production down</li>
+      <li>The <strong>agricultural depression</strong> of the 1870s–1890s forced many farmers to shift from grain to dairy and livestock farming</li>
+    </ul>` },
+
+  // ——— TRADE & INVISIBLE EARNINGS ———
+  { cat: "trade", tag: "Trade & invisible earnings",
+    q: "What were 'invisible earnings' and what was their importance to the British economy in the years 1906–1914?",
+    a: `<ul>
+      <li><strong>Invisible earnings</strong> = exports of services that are <strong>invisible and intangible</strong>: banking, insurance, shipping, goods and building (construction) contracts, investment income, interest on loans, dividends, and profits from overseas trade</li>
+      <li>They were <strong>vital to the British economy</strong> throughout the 19th century and remained so in the early 20th century</li>
+      <li>Britain's <strong>reliability as a financial centre</strong> encouraged foreign companies and businesses to rely on British economic policies; British merchants built trust in the City of London as a safe place for international finance</li>
+      <li>In 1913, <strong>around 32 pence of every £1</strong> of Britain's national wealth came from invisible earnings (up from 23 pence in 1906, as trade in goods fell relative to services)</li>
+      <li>In 1913, <strong>around 40 pence of every £1</strong> of Britain's imports came from the USA and South America</li>
+      <li>British <strong>shipping, banking and insurance</strong> remained the largest in the world even as manufacturing competitiveness declined</li>
+    </ul>` },
+  { cat: "trade", tag: "Trade & invisible earnings",
+    q: "What was Britain's position in world trade and invisible earnings at the start of the twentieth century?",
+    a: `<ul>
+      <li>In the 19th century, Britain had been the <strong>world's leading trading nation</strong> and continued to be strong at the start of the 20th century</li>
+      <li>In 1914, about <strong>30% of the goods and services</strong> produced in Britain were sold abroad; Britain still had <strong>25% of world trade</strong> (down from 40% in 1870)</li>
+      <li>Despite the decline in percentage share, Britain remained the <strong>largest single trading nation</strong> in absolute terms</li>
+      <li>The <strong>City of London</strong> remained the world's leading financial centre; the Bank of England and major insurance firms gave Britain a commanding position in global finance</li>
+      <li>By 1914, invisible earnings (services, shipping, banking, investment income) accounted for <strong>32 pence of every £1</strong> of national wealth</li>
+      <li>Britain's trade was growing in absolute terms even as its <em>relative</em> share of world trade declined</li>
+    </ul>` },
+  { cat: "trade", tag: "Trade & invisible earnings",
+    q: "What was the 'trade gap' and what was its impact on the British economy?",
+    a: `<ul>
+      <li><strong>Trade gap</strong> = the value of a country's <strong>visible imports exceeding its visible exports</strong> (i.e. the country buys more goods from abroad than it sells)</li>
+      <li>Britain had a <strong>chronic trade deficit in goods</strong> in the years before 1914: it imported more food and raw materials than it exported in manufactured goods</li>
+      <li>However, this was <strong>balanced by invisible earnings</strong> — income from shipping, banking, insurance, and overseas investment</li>
+      <li>Britain's <strong>gold reserves and credit</strong> helped to finance the trade gap</li>
+      <li>The <strong>reliability of the Bank of England</strong> and the pound sterling as a reserve currency gave Britain access to international capital markets</li>
+      <li>The trade gap was <strong>not necessarily a cause for alarm</strong> if it was funded by invisible earnings and if the gold standard was maintained</li>
+    </ul>` },
+
+  // ——— DEFINITIONS & SOURCES ———
+  { cat: "misc", tag: "Definition",
+    q: "Define 'growth rate' and 'visible exports' as used in this chapter.",
+    a: `<ul>
+      <li><strong>Growth rate:</strong> The amount money produced or achieved in one year in comparison with the previous year, normally expressed as a percentage — if 100 items were produced in one year and 102 in the next year, the growth rate would be 2%</li>
+      <li><strong>Visible exports:</strong> Exports of goods that are <strong>visible and tangible</strong> — as opposed to invisible earnings, which are services (banking, insurance, shipping, interest, dividends, etc.)</li>
+      <li>The distinction is important: Britain's visible export share of world trade was falling, but invisible earnings were growing, so the <strong>overall trade position was not as weak as the visible trade figures alone would suggest</strong></li>
+    </ul>` },
+  { cat: "misc", tag: "Definition",
+    q: "Define 'invisible exports' as a key term in this chapter.",
+    a: `<ul>
+      <li><strong>Invisible exports</strong> = exports of <strong>services</strong> that are invisible and intangible: banking, insurance, shipping, goods and building contracts, interest on loans, dividends, and profits from overseas investment</li>
+      <li>These are recorded in the balance of payments but do not involve the physical movement of goods across a border</li>
+      <li>In 1913, <strong>32 pence of every £1</strong> of Britain's national wealth came from invisible earnings</li>
+      <li>They were crucial in <strong>offsetting Britain's visible trade deficit</strong> (the trade gap)</li>
+      <li>The City of London's dominance in banking and insurance was the main source of these earnings</li>
+    </ul>` },
+  { cat: "misc", tag: "Definition",
+    q: "Define 'trade gap' as a key term in this chapter.",
+    a: `<ul>
+      <li><strong>Trade gap</strong> = when the value of a country's <strong>visible imports exceeds its visible exports</strong></li>
+      <li>Britain had a trade gap in visible goods throughout the pre-1914 period — it imported more food, raw materials and (increasingly) manufactured goods than it sold</li>
+      <li>The gap was <strong>financed by invisible earnings</strong>: shipping income, banking profits, investment returns, and insurance fees from overseas</li>
+      <li>As long as invisible earnings continued to grow (as they did up to 1913), the trade gap did not cause a financial crisis</li>
+      <li>The <strong>gold standard</strong> and the pound's status as the world's reserve currency allowed Britain to run a trade deficit without devaluing its currency</li>
+    </ul>` },
+  { cat: "misc", tag: "Definition",
+    q: "Define 'staple and new industries' as a key term in this chapter.",
+    a: `<ul>
+      <li><strong>Staple industries:</strong> The long-established core of the British economy: textiles, clothing &amp; footwear, metal manufacture, mechanical engineering, shipbuilding, food/drink/tobacco, and (to some extent) chemicals and electrical engineering</li>
+      <li><strong>New industries:</strong> Industries based on recent technological innovation: the <strong>motor car, electricity, and synthetic chemicals</strong></li>
+      <li>New industries had a growth rate of <strong>0.8% per year</strong> (1906–08) compared to the overall economy's <strong>0.5% per year</strong></li>
+      <li>By 1913, staple industries still employed far more people, but new industries were growing faster and were more technologically advanced</li>
+      <li>The <strong>motor industry</strong> was the most prominent new technology-based industry, but by 1914 it still employed only a small fraction of the total workforce</li>
+    </ul>` },
+  { cat: "misc", tag: "Definition",
+    q: "Define 'rent' and 'landlord' in the agricultural context of this chapter.",
+    a: `<ul>
+      <li><strong>Rent</strong> = the payment made by a <strong>tenant farmer</strong> to the <strong>landowner</strong> for the use of the land; it was the <strong>largest cost</strong> in British agriculture, more significant than the cost of labour</li>
+      <li><strong>Landlord</strong> = the owner of a large agricultural estate; most British land was held in large estates, and owners typically let the land to tenant farmers rather than farming it themselves</li>
+      <li>Landlords often had a <strong>direct conflict of interest</strong> with tenant farmers: they wanted to keep rents high, while farmers wanted to keep costs low to remain profitable</li>
+      <li>This tension was a key factor in the <strong>agricultural problems</strong> of the period, and was one reason why agricultural wages were kept low</li>
+      <li>Some landowners and farmers had invested more capital in their land from the mid-19th century onwards to gain higher profits</li>
+    </ul>` },
+  { cat: "misc", tag: "Definition",
+    q: "Define 'staple and new' industries as a key term, and 'trade gap' as a key term — distinguish between them clearly.",
+    a: `<ul>
+      <li><strong>Staple industries:</strong> The established core sectors — textiles, clothing, metal manufacture, mechanical engineering, shipbuilding, food/drink/tobacco — which employed the majority of the workforce in 1907</li>
+      <li><strong>New industries:</strong> Motor cars, electricity, and synthetic chemicals — technologically advanced sectors growing at 0.8% per year vs. 0.5% for the overall economy</li>
+      <li><strong>Trade gap:</strong> When visible imports exceed visible exports; Britain's chronic goods trade deficit was offset by invisible earnings (shipping, banking, insurance, investment income)</li>
+      <li>These are <strong>distinct concepts</strong>: one concerns the <em>structure of domestic employment</em>; the other concerns the <em>balance of international trade</em></li>
+    </ul>` },
+  { cat: "misc", tag: "Activity",
+    q: "What are the two groups a historian should use when drawing a table comparing positive and negative aspects of the British economy in the 1900s (Activity, p.21)?",
+    a: `<ul>
+      <li><strong>Group 1 – 'Pessimistic' view (negative aspects):</strong>
+        <ul>
+          <li>Relative decline in share of world trade and exports (40% in 1870 → 25% in 1914)</li>
+          <li>Competition from German and American manufacturing (chemicals, electrical goods, motor cars)</li>
+          <li>Britain's coal mines were less mechanised than US or German mines (8% vs 25% machine extraction)</li>
+          <li>Low wage economy and small domestic market limiting scale advantages</li>
+          <li>Agricultural problems: cheap imported grain, high rents, agricultural depression</li>
+          <li>Trade gap in visible goods (imports &gt; exports)</li>
+          <li>Lack of state-funded R&amp;D compared to Germany and USA</li>
+        </ul>
+      <li><strong>Group 2 – 'Positive' view:</strong>
+        <ul>
+          <li>Real wages rising (16% higher by 1913 than in 1900)</li>
+          <li>Britain still the world's largest trading nation in absolute terms</li>
+          <li>City of London remained the world's financial capital</li>
+          <li>Invisible earnings growing (32 pence of every £1 by 1913)</li>
+          <li>Coal industry still the world's largest (287 million tons in 1913)</li>
+          <li>New industries growing faster than the national average</li>
+          <li>Large landowners and some farmers had modernised and invested capital</li>
+        </ul>
+      </li>
+    </ul>` },
+  { cat: "misc", tag: "Activity",
+    q: "What does Source 1 (p.15) — the 19th-century cartoon — depict, and what point is it making about the state of the British economy?",
+    a: `<ul>
+      <li>The cartoon shows the <strong>allegory of 'Old England'</strong> (a figure representing Britain) <strong>drunk and lying in a field of wheat</strong>, with the <strong>sheaves of corn (wheat)</strong> surrounding her</li>
+      <li>The caption reads: <em>'The only way to recover is to stop importing foreign grain'</em></li>
+      <li>The <strong>cartoon is making the point</strong> that Britain's <strong>reliance on foreign grain imports</strong> (particularly from North America, which had cheap grain due to railway and steamship developments) was <strong>driving down the price of British-grown wheat</strong> and ruining British farmers</li>
+      <li>It is a <strong>protectionist</strong> argument: the cartoonist is arguing that Britain should <strong>stop free trade in grain</strong> and protect domestic farmers with tariffs</li>
+      <li>The cartoon satirises the <strong>political controversy over the 'corn question'</strong> that had been running since the 1840s (the Corn Laws repeal in 1846)</li>
+      <li>It reflects the <strong>agricultural concerns</strong> that were part of the broader debate about the state of the British economy in the pre-1914 period</li>
+    </ul>` },
+  { cat: "misc", tag: "Activity",
+    q: "What is the 'Differing views on the British economy in 1913' source (p.15) about, and what is the main difference of opinion between the two views?",
+    a: `<ul>
+      <li><strong>View 1 (pessimistic):</strong> By 1913, the <strong>balance of industrial production</strong> had shifted decisively in favour of Germany and the USA; Britain had lost its lead in heavy industry, and its old staple industries (coal, textiles) were in relative decline</li>
+      <li><strong>View 2 (positive):</strong> Britain remained the <strong>world's largest trading nation</strong>, the City of London was still the financial capital of the world, and <strong>invisible earnings</strong> (shipping, banking, insurance) were growing faster than the old goods trade</li>
+      <li><strong>Main difference:</strong> View 1 focuses on <strong>manufacturing competitiveness and industrial output</strong>; View 2 focuses on <strong>trade, finance, and services</strong> — arguing that Britain's economic strength was no longer in goods production but in <strong>invisible earnings and commercial services</strong></li>
+      <li>Both views are <strong>partly correct</strong>: Britain's share of world manufacturing and coal production was indeed falling, but its position in trade and finance remained strong</li>
+    </ul>` },
+  { cat: "misc", tag: "Activity",
+    q: "What is the significance of the date '1914' throughout this chapter, and why is it used as the endpoint for the 'state of the economy' discussion?",
+    a: `<ul>
+      <li><strong>1914</strong> is the year of the outbreak of <strong>World War I</strong> — the chapter covers the period <strong>1906–1914</strong>, which is the last decade of <strong>pre-war British peacetime economic development</strong></li>
+      <li>The war would <strong>dramatically alter</strong> the economic landscape: mobilisation, wartime production, the breakdown of the gold standard, and the post-war recession</li>
+      <li>The <strong>1906–1914</strong> period is specifically the <strong>Liberal era</strong> (1906–1914) — the section title is 'The Liberal Crisis, 1906–1914'</li>
+      <li>By 1914, the <strong>relative decline</strong> of British manufacturing competitiveness compared to Germany and the USA was <strong>clearly established</strong>, even if absolute growth was still occurring</li>
+      <li>The <strong>287 million tons of coal</strong> produced in 1913 (near the peak) and the <strong>7,310 cars</strong> produced at Coventry are <strong>1913 figures</strong> used as proxies for the 1914 position</li>
+    </ul>` },
+  { cat: "misc", tag: "Activity",
+    q: "What does the 'Summary' section on p.21 say about the state of the British economy by 1914?",
+    a: `<ul>
+      <li>By 1914, there were <strong>significant signs of change</strong> in the British economy</li>
+      <li>The <strong>staple industries</strong> were still very important and profitable, but there were <strong>newer industries</strong> with higher growth rates</li>
+      <li><strong>Stronger competition</strong> was emerging from Germany and the USA, and British <strong>productivity was lower</strong></li>
+      <li>The <strong>'new' industries</strong> were declining, though again less rapidly than Germany and the USA's were</li>
+      <li>Within <strong>agriculture</strong>, there was also <strong>competition from abroad</strong></li>
+      <li>However, Britain still <strong>maintained the lead</strong> in <strong>trade and invisible exports</strong></li>
+      <li>The overall picture is <strong>mixed</strong>: relative decline in manufacturing, but continued strength in trade and finance</li>
+    </ul>` },
+  { cat: "misc", tag: "Key concept",
+    q: "What is meant by 'the relative decline of Britain' and how is it distinguished from 'absolute decline'?",
+    a: `<ul>
+      <li><strong>Relative decline</strong> = Britain's <em>share</em> of world trade, manufacturing output, and industrial production was <strong>falling</strong> compared to other nations (especially Germany and the USA), even as Britain's <em>absolute</em> output was still growing</li>
+      <li><strong>Absolute decline</strong> = Britain's actual output, trade, or wealth was <strong>falling in total terms</strong></li>
+      <li>The key evidence for relative decline:
+        <ul>
+          <li>UK share of world exports fell from <strong>40% (1870)</strong> to <strong>25% (1914)</strong></li>
+          <li>UK share of world trade fell from <strong>40% (1870)</strong> to <strong>25% (1914)</strong></li>
+          <li>German chemical industry was <strong>twice the size</strong> of the British one by 1913</li>
+          <li>Only <strong>8%</strong> of British coal was extracted by machine vs <strong>25%</strong> in the USA</li>
+        </ul>
+      <li>The key evidence that Britain was <strong>not</strong> in absolute decline:
+        <ul>
+          <li>Total volume of UK trade was <strong>growing</strong> (Fig 3)</li>
+          <li>Real wages were <strong>rising</strong> (16% higher in 1913 than 1900)</li>
+          <li>Coal output reached <strong>287 million tons</strong> in 1913 (a record high)</li>
+          <li>Britain was still the <strong>world's largest trading nation</strong> in absolute terms</li>
+        </ul>
+      </li>
+    </ul>` },
+];
+
+const KEY = "flashcards_state_econ_marks";
+let marks = {};
+try { marks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+
+const catNames = { crit:"Criticism", pos:"Positive aspects", new:"New industries", ag:"Agriculture", trade:"Trade & invisible earnings", misc:"Definitions & sources" };
+
+function buildCards() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  CARDS.forEach((c, i) => {
+    const div = document.createElement("div");
+    div.className = "flashcard" + (marks[i] ? " " + marks[i] : "");
+    div.dataset.cat = c.cat;
+    div.dataset.id = i;
+
+    const tagClass = { crit:"tag-crit", pos:"tag-pos", new:"tag-new", ag:"tag-ag", trade:"tag-trade", misc:"tag-misc" }[c.cat];
+
+    div.innerHTML = `
+      <div class="inner">
+        <div class="face front">
+          <div class="category-tag ${tagClass}">${c.tag}</div>
+          <div class="q">${c.q}</div>
+          <div class="hint">click to reveal answer</div>
+        </div>
+        <div class="face back">
+          <div class="category-tag ${tagClass}">${c.tag} — Answer</div>
+          <div class="a">${c.a}</div>
+        </div>
+      </div>
+      <div class="mark-btns">
+        <button class="known" title="I know this one">✓ Known</button>
+        <button class="review" title="I need to review this">↻ Review</button>
+      </div>`;
+
+    div.addEventListener("click", (e) => {
+      if (e.target.closest(".mark-btns")) return;
+      div.classList.toggle("flipped");
+    });
+
+    div.querySelector(".known").addEventListener("click", (e) => {
+      e.stopPropagation();
+      marks[i] = "known";
+      saveMarks();
+      updateUI();
+      showToast("Marked as known ✓");
+    });
+    div.querySelector(".review").addEventListener("click", (e) => {
+      e.stopPropagation();
+      marks[i] = "review";
+      saveMarks();
+      updateUI();
+      showToast("Marked for review ↻");
+    });
+
+    grid.appendChild(div);
+  });
+  updateUI();
+}
+
+function saveMarks() {
+  try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch(e) {}
+}
+
+function updateUI() {
+  const cards = document.querySelectorAll(".flashcard");
+  cards.forEach(el => {
+    const i = el.dataset.id;
+    el.classList.remove("known", "review");
+    if (marks[i]) el.classList.add(marks[i]);
+  });
+  const known = Object.values(marks).filter(v => v === "known").length;
+  const review = Object.values(marks).filter(v => v === "review").length;
+  const total = CARDS.length;
+  const unmarked = total - known - review;
+  document.getElementById("progress").innerHTML =
+    `<span>${known}</span> known · <span>${review}</span> need review · <span>${unmarked}</span> unmarked · ${total} total`;
+  applyFilter();
+}
+
+function applyFilter() {
+  const cat = document.getElementById("catFilter").value;
+  const status = document.querySelector(".filter-btns button.active").dataset.f;
+  document.querySelectorAll(".flashcard").forEach(el => {
+    const catMatch = cat === "all" || el.dataset.cat === cat;
+    const statusMatch = status === "all" ||
+      (status === "unknown" && !marks[el.dataset.id]) ||
+      marks[el.dataset.id] === status;
+    el.classList.toggle("hidden", !(catMatch && statusMatch));
+  });
+}
+
+document.getElementById("catFilter").addEventListener("change", applyFilter);
+document.querySelectorAll(".filter-btns button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    applyFilter();
+  });
+});
+
+document.getElementById("expandAll").addEventListener("click", () => {
+  const cards = document.querySelectorAll(".flashcard:not(.hidden)");
+  const anyClosed = [...cards].some(c => !c.classList.contains("flipped"));
+  cards.forEach(c => c.classList.toggle("flipped", anyClosed));
+});
+
+document.getElementById("resetMarks").addEventListener("click", () => {
+  if (confirm("Reset all marks? This will clear your known/review status for all cards.")) {
+    marks = {};
+    saveMarks();
+    updateUI();
+    showToast("Marks reset");
+  }
+});
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+buildCards();
+</script>
+</body>
+</html>
