@@ -1,188 +1,73 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Flashcards – The State of the Economy (1906–1914)</title>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>History Flashcards · Britain 1906–1914</title>
 <style>
-  :root { color-scheme: light; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: Georgia, 'Times New Roman', serif;
-    background: #f4f1ea;
-    color: #2b2b2b;
-    min-height: 100vh;
-    padding: 24px 16px 60px;
-  }
-  header {
-    max-width: 820px; margin: 0 auto 24px; text-align: center;
-  }
-  header h1 {
-    font-size: 1.5rem; letter-spacing: 0.02em; margin-bottom: 4px;
-  }
-  header p { font-size: 0.95rem; color: #6b6455; }
-  header .meta { font-size: 0.82rem; color: #8a8372; margin-top: 6px; }
-
-  .controls {
-    max-width: 820px; margin: 0 auto 18px;
-    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
-    align-items: center;
-  }
-  .controls label {
-    font-size: 0.85rem; color: #5a5344;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .controls select {
-    padding: 6px 10px; border-radius: 4px; border: 1px solid #c9c1ae;
-    background: #fff; font-family: inherit; font-size: 0.9rem;
-  }
-  .controls button {
-    padding: 6px 14px; border-radius: 4px; border: 1px solid #c9c1ae;
-    background: #fff; font-family: inherit; font-size: 0.88rem; cursor: pointer;
-    transition: background 0.15s;
-  }
-  .controls button:hover { background: #efe9da; }
-  .progress {
-    font-size: 0.85rem; color: #6b6455; margin: 0 auto; max-width: 820px;
-    text-align: center; margin-bottom: 20px;
-  }
-  .progress span { font-weight: bold; }
-
-  .card-grid {
-    max-width: 820px; margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 16px;
-  }
-
-  .flashcard {
-    position: relative;
-    perspective: 1200px;
-    min-height: 220px;
-    cursor: pointer;
-  }
-  .flashcard .inner {
-    position: relative; width: 100%; min-height: 220px;
-    transition: transform 0.4s;
-    transform-style: preserve-3d;
-  }
-  .flashcard.flipped .inner { transform: rotateY(180deg); }
-
-  .face {
-    position: absolute; inset: 0;
-    backface-visibility: hidden;
-    border-radius: 8px;
-    padding: 18px 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
-    display: flex; flex-direction: column;
-  }
-  .front {
-    background: #fff;
-    border-left: 5px solid #b8860b;
-    transform: rotateY(0);
-  }
-  .back {
-    background: #faf6ee;
-    border-left: 5px solid #7a8a3c;
-    transform: rotateY(180deg);
-    overflow-y: auto; max-height: 320px;
-  }
-  .category-tag {
-    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em;
-    padding: 3px 8px; border-radius: 3px; align-self: flex-start;
-    margin-bottom: 10px; font-weight: 600;
-  }
-  .tag-crit { background: #f7e4b4; color: #6b4e00; }
-  .tag-pos  { background: #dde8cf; color: #2d4a1a; }
-  .tag-new  { background: #cfd8e8; color: #1e3a5f; }
-  .tag-ag   { background: #e6d9c5; color: #5a3e14; }
-  .tag-trade{ background: #d4c8e8; color: #3a2860; }
-  .tag-misc { background: #f0d0d0; color: #5c1a1a; }
-
-  .face .q {
-    font-size: 1rem; line-height: 1.55; flex-grow: 1;
-    font-weight: 600;
-  }
-  .face .a {
-    font-size: 0.92rem; line-height: 1.55;
-  }
-  .face .a ul { padding-left: 18px; margin: 6px 0; }
-  .face .a li { margin-bottom: 4px; }
-  .face .a strong { font-weight: 700; }
-  .face .hint {
-    font-size: 0.72rem; color: #9a9280; margin-top: 12px; text-align: right;
-  }
-
-  .mark-btns {
-    position: absolute; bottom: 10px; right: 14px; display: flex; gap: 8px;
-    z-index: 2;
-  }
-  .mark-btns button {
-    font-size: 0.72rem; padding: 4px 9px; border-radius: 3px;
-    border: 1px solid #c9c1ae; background: #fff; cursor: pointer;
-    font-family: inherit; line-height: 1.2;
-  }
-  .mark-btns .known:hover { background: #d8e8c8; border-color: #7a8a3c; }
-  .mark-btns .review:hover { background: #f0d8d8; border-color: #a05050; }
-
-  .flashcard.known .front { opacity: 0.55; border-left-color: #7a8a3c; }
-  .flashcard.review .front { opacity: 0.75; border-left-color: #a05050; }
-
-  .filter-btns { display: flex; gap: 6px; }
-  .filter-btns button {
-    font-size: 0.78rem; padding: 5px 10px; border-radius: 20px;
-    border: 1px solid #c9c1ae; background: #fff; cursor: pointer;
-    font-family: inherit;
-  }
-  .filter-btns button.active {
-    background: #2b2b2b; color: #f4f1ea; border-color: #2b2b2b;
-  }
-  .hidden { display: none !important; }
-
-  .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: #2b2b2b; color: #f4f1ea; padding: 10px 22px;
-    border-radius: 6px; font-size: 0.88rem; opacity: 0;
-    transition: opacity 0.25s; pointer-events: none; z-index: 100;
-  }
-  .toast.show { opacity: 1; }
+*{box-sizing:border-box}
+body{--bg:#f7f5ee;--paper:#fffef9;--ink:#182f2b;--mute:#526660;--line:#dadcd1;--green:#1d594a;--soft:#e4eee4;--rust:#a74924;--peach:#fae9da;background:var(--bg);color:var(--ink);font:15px/1.55 'Segoe UI',sans-serif;margin:auto;width:min(1140px,92%)}
+body.dark{color-scheme:dark;--bg:#101f20;--paper:#192c2c;--ink:#f8f3dd;--line:#37504d;--mute:#bfd1c8;--soft:#22433c;--peach:#4c342a;--rust:#ffb18c}
+header,nav,.line,.tools,.grade{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:19px 0;font:bold 21px Georgia}
+button,select,input{background:var(--paper);color:inherit;cursor:pointer;border:1px solid var(--line);font:600 14px 'Segoe UI',sans-serif;padding:11px 16px;border-radius:8px;max-width:100%}
+input{cursor:text;font-weight:400}
+button:hover,select:hover{border-color:var(--rust)}
+button:focus-visible{outline:3px solid #e08853}
+.primary,nav button.active{background:var(--green);color:white;border-color:transparent}
+#hero{position:relative;padding:40px 0;overflow:hidden}
+#art{position:absolute;bottom:0;right:0;width:42%;z-index:-1;color:var(--green)}
+.dark #art{color:#689c8a}
+h1,h2,h3{font:normal clamp(36px,4.7vw,62px)/1.06 Georgia;margin:14px 0;letter-spacing:-.04em}
+h1 em{color:var(--rust);font-weight:400}
+h2{font-size:30px;letter-spacing:-.02em}
+h3{font-size:21px;line-height:1.32;letter-spacing:0}
+small,.tag{font:bold 11px/1.5 'Segoe UI',sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--rust)}
+#summary{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:20px 25px;display:grid;grid-template-columns:1.7fr repeat(3,1fr);align-items:center;gap:12px}
+#summary div+div{border-left:1px solid var(--line);padding-left:24px;color:var(--mute)}
+#summary strong{font:30px Georgia;color:var(--ink);display:block}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:#47987a;border-radius:8px}
+nav{margin:25px 0;justify-content:flex-start;gap:6px}
+nav button{background:none;border-color:transparent}
+.tools{justify-content:flex-start;gap:8px;margin:20px 0}
+.tools input{flex:1;min-width:160px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px;align-items:start}
+article,.sheet{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);box-shadow:0 3px 6px #192d2605;border-radius:14px;padding:22px;min-height:285px}
+.face{text-align:left;padding:0;border:none;background:none;flex:1;display:block;width:100%;margin:8px 0 17px}
+.face:hover h3{text-decoration:underline;text-decoration-color:#c78d70;text-underline-offset:5px}
+.tag{background:var(--peach);padding:5px 9px;border-radius:5px;letter-spacing:1px}
+.grade{border-top:1px solid var(--line);padding-top:15px;gap:8px}
+.grade button{flex:1}
+.good{background:var(--soft);color:var(--ink);border-color:#629983}
+.bad{background:var(--peach);color:var(--rust);border-color:#d49b70}
+.answer{font:16px/1.6 'Segoe UI',sans-serif;display:block}
+ul{padding-left:21px}
+li{margin:8px 0}
+.hint,footer{color:var(--mute);font-size:13px}
+.sheet{max-width:800px;margin:auto;gap:12px;padding:clamp(18px,4vw,44px)}
+.sheet h2{line-height:1.3}
+.choice{text-align:left;font-size:16px;padding:16px}
+footer{padding:26px 0 44px}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:8px;background:#153d35;color:white;padding:12px 22px;pointer-events:none}
+#notice:empty{display:none}
+@media(max-width:800px){#art{width:35%}h1{max-width:65%}#summary{grid-template-columns:repeat(3,1fr);padding:16px}#summary div:first-child{grid-column:1/-1}#summary div+div{padding-left:8px;font-size:13px}nav button{flex:1;padding:10px 7px}#hero{padding:22px 0}header{font-size:17px}}
+@media(max-width:540px){#art{width:43%}h1{font-size:33px}header button{padding:9px}nav{gap:2px}nav button{font-size:13px}.tools>*{flex-grow:1}select{width:46%}.sheet h2{font-size:24px}}
 </style>
-</head>
-<body>
-
-<header>
-  <h1>The State of the Economy, 1906–1914</h1>
-  <p>AQA A-Level History · Section 1: The Liberal Crisis · Chapter 2</p>
-  <div class="meta">Click a card to flip · Mark each card as <strong>Known</strong> or <strong>Needs review</strong> · Progress saves to your browser</div>
-</header>
-
-<div class="controls">
-  <label>
-    Category:
-    <select id="catFilter">
-      <option value="all">All</option>
-      <option value="crit">Criticism of the economy</option>
-      <option value="pos">Positive aspects</option>
-      <option value="new">New industries &amp; new technologies</option>
-      <option value="ag">Agriculture</option>
-      <option value="trade">Trade &amp; invisible earnings</option>
-      <option value="misc">Definitions &amp; sources</option>
-    </select>
-  </label>
-  <div class="filter-btns">
-    <button class="active" data-f="all">All</button>
-    <button data-f="unknown">Unmarked</button>
-    <button data-f="known">Known</button>
-    <button data-f="review">Needs review</button>
-  </div>
-  <button id="expandAll">Flip all open</button>
-  <button id="resetMarks">Reset marks</button>
-</div>
-
-<div class="progress" id="progress"></div>
-<div class="card-grid" id="grid"></div>
-<div class="toast" id="toast"></div>
-
+<header><span>❖ &nbsp; History Flashcards</span><button id="theme">☾ &nbsp; Dark mode</button></header>
+<section id="hero"><small>AQA A-Level &nbsp; / &nbsp; Chapter 02</small><h1>The State of the Economy<br><em>1906–1914</em></h1>
+<svg id="art" viewBox="0 0 500 245" fill="currentColor" aria-hidden="true">
+<defs><pattern id="brick" width="13" height="18" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="#f8e4be"/></pattern>
+<g id="stack"><path d="M0 0L4-117h10L19 0Z M2-117v-6h14v6Z"/><path opacity=".23" d="M8-127q-5-12 14-19 3-12 25-10 15-12 37-6l42-6q-22 7-29 13-8 9-27 7-11 11-30 8-18-3-32 13"/></g></defs>
+<circle cx="316" cy="125" r="100" fill="#dc7945" opacity=".78"/>
+<path opacity=".32" d="M10 212v-29h42v-18h36v-22h22v18h38v-41h10v40h85v-17h65v-26h24v32h101v-36h8v47h60v60Z"/>
+<use href="#stack" x="233" y="197"/><use href="#stack" x="274" y="179"/><use href="#stack" x="415" y="211"/>
+<path d="M124 215v-67l63-26 63 26v67M250 215v-44l46-22v22l46-22v22l46-22v66M388 215v-38h115v38"/>
+<path fill="url(#brick)" d="M136 153h104v47H136zm122 26h120v21H258zm138 0h95v21h-95Z"/>
+<path d="M0 201h500v20H0Z"/><path fill="var(--bg)" d="M12 221q20-30 40 0m12 0q20-30 40 0m12 0q20-30 40 0m12 0q20-30 40 0"/>
+<path stroke="currentColor" stroke-width="2" d="M36 226h436m-372 5h123m30 1h232m-327 5h147m44 1h82"/>
+<path fill="none" stroke="currentColor" stroke-width="2" d="M80 100q8-3 14 4 4-9 15-9m10-20q9-2 14 5 5-9 14-9m-94 45q7-3 10 3 4-6 11-6"/>
+</svg></section>
+<div id="summary"></div>
+<nav aria-label="Study modes"></nav><main></main>
+<footer class="line"><span id="storage">Progress saved on this browser</span><button id="reset">Reset progress</button></footer><div id="notice" role="status"></div>
 <script>
 const CARDS = [
   // ——— CRITICISMS ———
@@ -526,123 +411,156 @@ try { marks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
 
 const catNames = { crit:"Criticism", pos:"Positive aspects", new:"New industries", ag:"Agriculture", trade:"Trade & invisible earnings", misc:"Definitions & sources" };
 
-function buildCards() {
-  const grid = document.getElementById("grid");
-  grid.innerHTML = "";
-  CARDS.forEach((c, i) => {
-    const div = document.createElement("div");
-    div.className = "flashcard" + (marks[i] ? " " + marks[i] : "");
-    div.dataset.cat = c.cat;
-    div.dataset.id = i;
 
-    const tagClass = { crit:"tag-crit", pos:"tag-pos", new:"tag-new", ag:"tag-ag", trade:"tag-trade", misc:"tag-misc" }[c.cat];
-
-    div.innerHTML = `
-      <div class="inner">
-        <div class="face front">
-          <div class="category-tag ${tagClass}">${c.tag}</div>
-          <div class="q">${c.q}</div>
-          <div class="hint">click to reveal answer</div>
-        </div>
-        <div class="face back">
-          <div class="category-tag ${tagClass}">${c.tag} — Answer</div>
-          <div class="a">${c.a}</div>
-        </div>
-      </div>
-      <div class="mark-btns">
-        <button class="known" title="I know this one">✓ Known</button>
-        <button class="review" title="I need to review this">↻ Review</button>
-      </div>`;
-
-    div.addEventListener("click", (e) => {
-      if (e.target.closest(".mark-btns")) return;
-      div.classList.toggle("flipped");
-    });
-
-    div.querySelector(".known").addEventListener("click", (e) => {
-      e.stopPropagation();
-      marks[i] = "known";
-      saveMarks();
-      updateUI();
-      showToast("Marked as known ✓");
-    });
-    div.querySelector(".review").addEventListener("click", (e) => {
-      e.stopPropagation();
-      marks[i] = "review";
-      saveMarks();
-      updateUI();
-      showToast("Marked for review ↻");
-    });
-
-    grid.appendChild(div);
-  });
-  updateUI();
+const quiz=[
+ [1,"Which competitors are singled out in the criticism of British industry?","The USA and Germany","France and Italy","Russia and Spain","Japan and Canada"],
+ [3,"Which figure could fall even while the value of UK exports grew?","Britain’s share of global exports","The value of UK exports","The count of British ports by definition","The number of years surveyed"],
+ [4,"Why did German demand matter to British exporters?","Germany bought British goods","Germany set British wages","Germany paid British farm rents","Germany banned all imports"],
+ [7,"How did free trade put downward pressure on British prices?","Cheaper imports competed with domestic goods","Tariffs made imports dearer","Factories stopped exporting","Landowners reduced the supply of food"],
+ [8,"What does a rise in real wages mean?","Pay buys more goods and services","All workers earn identical pay","Prices rise faster than pay","Fewer people earn wages"],
+ [10,"Which was a staple industry?","Textiles","Motor manufacturing","Electric power generation","Aircraft manufacturing"],
+ [11,"Which technology supplied power to both homes and industry?","Electricity","Motor cars","Steamships","Telegraphy"],
+ [12,"Which city appears in the notes on motor manufacturing?","Coventry","Glasgow","Leeds","Bristol"],
+ [14,"Which industry employed over a million men and boys by 1913 according to the deck?","Coal mining","Car manufacturing","Banking","Insurance"],
+ [15,"How did agricultural employment change between 1850 and 1901?","It fell below 1.6 million","It doubled","It stayed at two million","It rose above three million"],
+ [16,"What helped foreign grain compete in Britain?","Falling sea freight costs","Rising shipping costs","A grain import ban","A shortage of grain abroad"],
+ [17,"Which is an invisible export for Britain?","A British bank serving a French firm","Coal shipped to France","Imported German steel","A British factory selling cloth locally"],
+ [19,"What could help offset a deficit in visible trade?","Income from services sold abroad","A fall in export revenue","More imported goods alone","A decline in overseas earnings"],
+ [21,"Which transaction is a visible export?","Selling machinery abroad","Insuring a foreign ship","Providing overseas banking","Buying foreign grain"],
+ [22,"When does a visible trade deficit occur?","Goods imports exceed goods exports","Exports exceed imports","Service exports double","Goods imports equal goods exports"],
+ [24,"Who receives rent from a tenant farmer?","The landowner","The tenant","The shipping agent","The local bank by definition"],
+ [29,"Which event marks the end of the chapter’s period?","Outbreak of the First World War","The Armistice","The Great Depression","The end of the Boer War"],
+ [31,"Britain’s output rises but its world share falls. What is this?","Relative decline","Absolute decline","A trade surplus","Deflation"]
+]
+const $=s=>document.querySelector(s), main=$('main'), ids=CARDS.map((_,i)=>i)
+let schedule={},mode=0,topic='',statusFilter='',search='',openCards=new Set(),timer
+try{
+ schedule=JSON.parse(localStorage.historySchedule)||{}
+ document.body.classList.toggle('dark',localStorage.historyTheme==='dark')
+}catch{}
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(marks))
+  localStorage.historySchedule=JSON.stringify(schedule)
+  localStorage.historyTheme=document.body.classList.contains('dark')?'dark':'light'
+ }catch{$('#storage').textContent='Storage unavailable · changes last this session'}
 }
-
-function saveMarks() {
-  try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch(e) {}
+function theme(){$('#theme').textContent=document.body.classList.contains('dark')?'☀  Light mode':'☾  Dark mode'}
+theme()
+$('#theme').onclick=()=>{document.body.classList.toggle('dark');theme();save()}
+function notify(text){
+ clearTimeout(timer);$('#notice').textContent=text
+ timer=setTimeout(()=>$('#notice').textContent='',2400)
 }
-
-function updateUI() {
-  const cards = document.querySelectorAll(".flashcard");
-  cards.forEach(el => {
-    const i = el.dataset.id;
-    el.classList.remove("known", "review");
-    if (marks[i]) el.classList.add(marks[i]);
-  });
-  const known = Object.values(marks).filter(v => v === "known").length;
-  const review = Object.values(marks).filter(v => v === "review").length;
-  const total = CARDS.length;
-  const unmarked = total - known - review;
-  document.getElementById("progress").innerHTML =
-    `<span>${known}</span> known · <span>${review}</span> need review · <span>${unmarked}</span> unmarked · ${total} total`;
-  applyFilter();
+const due=i=>!schedule[i]||schedule[i].due<=Date.now()
+const bar=(a,b)=>'<div class="bar"><i style="width:'+100*a/b+'%"></i></div>'
+function summary(){
+ const known=ids.filter(i=>marks[i]==='known').length
+ $('#summary').innerHTML=`<div><b>Deck progress &nbsp; · &nbsp; ${known} / ${ids.length} known</b>${bar(known,ids.length)}</div><div><strong>${ids.filter(due).length}</strong>Due now</div><div><strong>${ids.filter(i=>marks[i]==='review').length}</strong>To review</div><div><strong>${ids.filter(i=>!marks[i]).length}</strong>Unmarked</div>`
 }
-
-function applyFilter() {
-  const cat = document.getElementById("catFilter").value;
-  const status = document.querySelector(".filter-btns button.active").dataset.f;
-  document.querySelectorAll(".flashcard").forEach(el => {
-    const catMatch = cat === "all" || el.dataset.cat === cat;
-    const statusMatch = status === "all" ||
-      (status === "unknown" && !marks[el.dataset.id]) ||
-      marks[el.dataset.id] === status;
-    el.classList.toggle("hidden", !(catMatch && statusMatch));
-  });
+function grade(i,good){
+ const days=good?Math.min(30,(schedule[i]?.days||0)*2||1):0
+ marks[i]=good?'known':'review'
+ schedule[i]={days,due:Date.now()+(days?days*86400000:600000)}
+ save();summary()
+ notify('Review in '+(days?days+' day'+(days===1?'':'s'):'10 minutes'))
 }
-
-document.getElementById("catFilter").addEventListener("change", applyFilter);
-document.querySelectorAll(".filter-btns button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".filter-btns button").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    applyFilter();
-  });
-});
-
-document.getElementById("expandAll").addEventListener("click", () => {
-  const cards = document.querySelectorAll(".flashcard:not(.hidden)");
-  const anyClosed = [...cards].some(c => !c.classList.contains("flipped"));
-  cards.forEach(c => c.classList.toggle("flipped", anyClosed));
-});
-
-document.getElementById("resetMarks").addEventListener("click", () => {
-  if (confirm("Reset all marks? This will clear your known/review status for all cards.")) {
-    marks = {};
-    saveMarks();
-    updateUI();
-    showToast("Marks reset");
+function show(n){
+ mode=n;summary()
+ $('nav').innerHTML=['Cards','Study','Quiz','Progress'].map((x,i)=>'<button aria-pressed="'+(i===n)+'" class="'+(i===n?'active':'')+'" onclick="show('+i+')">'+x+'</button>').join('')
+ ;[library,study,startQuiz,stats][n]()
+}
+function library(){
+ main.innerHTML=`<div class="tools"><input id="search" type="search" aria-label="Search cards" placeholder="Search questions and answers…">
+ <select id="topic" aria-label="Topic"><option value="">All topics</option>${Object.entries(catNames).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select>
+ <select id="filter" aria-label="Status"><option value="">All cards</option><option value="known">Known</option><option value="review">Needs review</option><option value="new">Unmarked</option><option value="due">Due now</option></select>
+ <button id="flip">Reveal all</button></div><div class="grid"></div>`
+ $('#search').value=search;$('#topic').value=topic;$('#filter').value=statusFilter
+ $('#search').oninput=e=>{search=e.target.value;grid()}
+ $('#topic').onchange=e=>{topic=e.target.value;grid()}
+ $('#filter').onchange=e=>{statusFilter=e.target.value;grid()}
+ grid()
+}
+function clearFilters(){search=topic=statusFilter='';library()}
+function grid(){
+ const visible=ids.filter(i=>{
+  const c=CARDS[i]
+  return (!topic||c.cat===topic)&&(!statusFilter||(statusFilter==='due'?due(i):(marks[i]||'new')===statusFilter))&&
+  (c.q+' '+c.a.replace(/<[^>]+>/g,' ')).toLowerCase().includes(search.toLowerCase().trim())
+ })
+ const expanded=visible.every(i=>openCards.has(i))
+ $('#flip').disabled=!visible.length
+ $('#flip').textContent=expanded&&visible.length?'Hide all':'Reveal all'
+ $('#flip').onclick=()=>{visible.forEach(i=>expanded?openCards.delete(i):openCards.add(i));grid()}
+ $('.grid').innerHTML=visible.map(i=>{
+  const c=CARDS[i], flipped=openCards.has(i)
+  return `<article><div class="line"><span class="tag">${c.tag}</span><small>${String(i+1).padStart(2,'0')}</small></div>
+  <button class="face" aria-expanded="${flipped}" id="card${i}" onclick="flipOne(${i})"><h3>${c.q}</h3>${flipped?'<div class="answer">'+c.a+'</div>':''}<span class="hint">${flipped?'Hide answer ↑':'Reveal answer ↓'}</span></button>
+  <div class="grade"><button class="${marks[i]==='review'?'bad':''}" aria-pressed="${marks[i]==='review'}" onclick="grade(${i},false);grid()">↻ Review</button><button class="${marks[i]==='known'?'good':''}" aria-pressed="${marks[i]==='known'}" onclick="grade(${i},true);grid()">✓ Known</button></div></article>`
+ }).join('')||'<p>No matching cards. <button onclick="search=topic=statusFilter=\'\';library()">Clear filters</button></p>'
+}
+function flipOne(i){
+ openCards.has(i)?openCards.delete(i):openCards.add(i)
+ grid();$('#card'+i).focus({preventScroll:true})
+}
+function sheet(html){
+ main.innerHTML='<section class="sheet">'+html+'</section>'
+ if($('nav').getBoundingClientRect().top<0)$('nav').scrollIntoView()
+}
+function study(){
+ const queue=ids.filter(due).sort((a,b)=>(marks[b]==='review')-(marks[a]==='review'))
+ let pos=0
+ function next(){
+  if(pos===queue.length){
+   const date=new Date(Math.min(...ids.map(i=>schedule[i]?.due||Date.now())))
+   sheet('<small>Up to date</small><h2>'+pos+' cards studied</h2>Next review from '+date.toLocaleString()+'<button onclick="show(0)">Browse cards</button>')
+   return
   }
-});
-
-function showToast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 1800);
+  const i=queue[pos],c=CARDS[i]
+  sheet(`<small>${c.tag} · ${pos+1} of ${queue.length}</small>${bar(pos,queue.length)}<h2>${c.q}</h2><div id="reveal"><button class="primary">Reveal answer</button></div>`)
+  $('#reveal button').onclick=()=>{
+   $('#reveal').innerHTML=c.a+'<div class="grade"><button class="bad">Again · 10 min</button><button class="good">Known · '+Math.min(30,(schedule[i]?.days||0)*2||1)+'d</button></div>'
+   document.querySelectorAll('.grade button').forEach((b,j)=>b.onclick=()=>{grade(i,j===1);pos++;next()})
+  }
+ }
+ next()
 }
-
-buildCards();
-</script>
-</body>
-</html>
+function shuffled(a){
+ a=a.slice()
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+function startQuiz(list=shuffled(quiz).slice(0,8)){
+ let pos=0,miss=[]
+ function next(){
+  if(pos===list.length){
+   sheet(`<small>Quiz complete</small><h2>${pos-miss.length} / ${pos} correct</h2>${bar(pos-miss.length,pos)}<p>${miss.length?'Missed cards are scheduled for review in 10 minutes.':'Every answer correct.'}</p>${miss.length?'<button id="retry">Retry missed questions</button>':''}<button class="primary" onclick="startQuiz()">New quiz</button>`)
+   if(miss.length)$('#retry').onclick=()=>startQuiz(miss)
+   return
+  }
+  const [num,q,...options]=list[pos],c=CARDS[num-1]
+  sheet(`<small>Question ${pos+1} / ${list.length} · ${c.tag}</small>${bar(pos,list.length)}<h2>${q}</h2>${shuffled(options).map(x=>'<button class="choice">'+x+'</button>').join('')}<div id="feedback" role="status"></div>`)
+  const buttons=document.querySelectorAll('.choice')
+  buttons.forEach(b=>b.onclick=()=>{
+   const correct=b.textContent===options[0]
+   buttons.forEach(btn=>{btn.disabled=true;if(btn.textContent===options[0])btn.classList.add('good')})
+   if(!correct){b.classList.add('bad');miss.push(list[pos]);grade(num-1,false)}
+   $('#feedback').innerHTML='<b>'+(correct?'Correct!':'Answer · '+options[0])+'</b><details><summary>Read card '+num+'</summary>'+c.a+'</details><br><button class="primary" id="next">'+(++pos===list.length?'See score':'Next question →')+'</button>'
+   $('#next').onclick=next;$('#next').focus()
+  })
+ }
+ next()
+}
+function stats(){
+ sheet('<small>Known cards by topic</small>'+Object.entries(catNames).map(([k,v])=>{
+  const group=ids.filter(i=>CARDS[i].cat===k),n=group.filter(i=>marks[i]==='known').length
+  return '<div><div class="line"><b>'+v+'</b>'+n+' / '+group.length+'</div>'+bar(n,group.length)+'</div>'
+ }).join('')+'<p>Review brings a card back in 10 minutes. Known schedules it for tomorrow, then doubles the interval up to 30 days. Older marks without a schedule start due.</p><button class="primary" onclick="show(1)">Study due cards</button>')
+}
+$('#reset').onclick=()=>{
+ if(confirm('Clear all marks and review dates for this deck?')){
+  schedule={};marks={};openCards.clear();search=topic=statusFilter='';save();show(0)
+ }
+}
+show(0)
+</script></html>
