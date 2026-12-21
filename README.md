@@ -1,3 +1,5 @@
+# History Flashcards\n\n[Open the live deck](https://ayzonsmoke.github.io/historyflashcards/)\n\nStudy due cards, practise with eight-question quizzes or track progress by topic. Open flashcards.html directly for offline use.
+
 # A-Level History Flashcards — Streamlit Deployment
 
 Interactive flashcards for **The State of the Economy, 1906–1914** (AQA A-Level History, Chapter 2).
